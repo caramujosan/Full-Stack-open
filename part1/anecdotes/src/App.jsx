@@ -1,5 +1,24 @@
 import { useState } from 'react'
 
+
+const Button = (props) => {
+  return (
+    <>
+      <button onClick={props.onClick}>
+        {props.text}
+      </button>
+    </>
+  )
+}
+
+const Anecdote = (props) => {
+  return (
+    <>
+      {props.anecdotes[props.anecdotesIndex]}
+    </>
+  )
+}
+
 const App = () => {
   const anecdotes = [
     'If it hurts, do it more often.',
@@ -11,13 +30,25 @@ const App = () => {
     'Programming without an extremely heavy use of console.log is same as if a doctor would refuse to use x-rays or blood tests when diagnosing patients.',
     'The only way to go fast, is to go well.'
   ]
-   
-  const [selected, setSelected] = useState(0)
 
+
+  const min = 0
+  const max = anecdotes.length - 1
+
+  const randomInt = (min,  max) => {
+    return Math.floor(Math.random() * (max - min + 1) ) + min;
+  }
+  
+  const [selected, setSelected] = useState(0)
+console.log('renderizou com selected:', selected)
   return (
-    <div>
-      {anecdotes[selected]}
-    </div>
+    <>
+      <div>
+        <Anecdote anecdotesIndex={selected} anecdotes={anecdotes} />
+      </div>
+  
+      <Button onClick={() => setSelected(randomInt(min, max))} text="next anecdote"/>
+    </>  
   )
 }
 
