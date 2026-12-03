@@ -19,6 +19,16 @@ const Anecdote = (props) => {
   )
 }
 
+const Votes = (props) => {
+  
+  return (
+    <>
+      has {props.voted} votes
+    </>
+  )
+}
+
+
 const App = () => {
   const anecdotes = [
     'If it hurts, do it more often.',
@@ -40,13 +50,26 @@ const App = () => {
   }
   
   const [selected, setSelected] = useState(0)
-console.log('renderizou com selected:', selected)
+
+  const [voted, setVoted] = useState(() => new Array(anecdotes.length).fill(0))
+
+  const handleVotes = () => {
+    const copy = [...voted]
+    copy[selected] += 1
+    return copy
+  }
+  
+
   return (
     <>
       <div>
         <Anecdote anecdotesIndex={selected} anecdotes={anecdotes} />
       </div>
-  
+      <div>
+        <Votes voted={voted[selected]} />
+      </div>
+
+      <Button onClick={() => setVoted(handleVotes)} text="vote" />
       <Button onClick={() => setSelected(randomInt(min, max))} text="next anecdote"/>
     </>  
   )
