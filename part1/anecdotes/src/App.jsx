@@ -14,16 +14,41 @@ const Button = (props) => {
 const Anecdote = (props) => {
   return (
     <>
-      {props.anecdotes[props.anecdotesIndex]}
+      <h1>Anecdote of the day</h1>
+      {props.anecdotes[props.selected]}
     </>
   )
 }
 
 const Votes = (props) => {
+  return (
+    <>
+     has {props.voted[props.selected]} votes
+    </>
+  )
+}
+
+
+const MostVoted = (props) => {
+  const voted = props.voted
+
+  let maxy = 0
+  let aneNum = 0
+
+  for (let [anecdote, vote] of Object.entries(voted)) {
+    if (maxy < vote) {
+      maxy = vote
+      aneNum = Number(anecdote)
+    }
+  }
+  
   
   return (
     <>
-      has {props.voted} votes
+      <h1>Anecdote with most votes</h1>
+      {props.anecdotes[aneNum]}
+
+      <p>has {maxy} votes</p>
     </>
   )
 }
@@ -51,27 +76,41 @@ const App = () => {
   
   const [selected, setSelected] = useState(0)
 
-  const [voted, setVoted] = useState(() => new Array(anecdotes.length).fill(0))
 
-  const handleVotes = () => {
-    const copy = [...voted]
+  const [voted, setVoted] = useState(() => {
+      const obj = {}
+      for (let i = 0; i < anecdotes.length; i++) {
+        obj[i]=0
+      }
+      return obj
+  })
+
+
+  const copyVoted = () => { 
+    const copy = {...voted}
     copy[selected] += 1
-    return copy
+    setVoted(copy)
   }
-  
+
+
 
   return (
     <>
       <div>
-        <Anecdote anecdotesIndex={selected} anecdotes={anecdotes} />
+        <Anecdote selected={selected} anecdotes={anecdotes} />
       </div>
       <div>
-        <Votes voted={voted[selected]} />
+        <Votes voted={voted} selected={selected} />
+      </div>
+    
+      <Button onClick={copyVoted} text="vote" /> 
+      <Button onClick={() => setSelected(randomInt(min, max))} text="next anecdote"/>
+
+      <div>
+        <MostVoted anecdotes={anecdotes} voted={voted} />
       </div>
 
-      <Button onClick={() => setVoted(handleVotes)} text="vote" />
-      <Button onClick={() => setSelected(randomInt(min, max))} text="next anecdote"/>
-    </>  
+  </>
   )
 }
 
