@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import Filter from './components/Filter'
+import PersonForm from './components/PersonForm'
+import Persons from './components/Persons'
 
 const App = () => {
   const [persons, setPersons] = useState([
@@ -54,24 +57,24 @@ const App = () => {
 
 
   return (
-    <div>
+    <>
       <h2>Phonebook</h2>
-      <div>
-        filter shwon with <input onChange={handleFilterName} />
-      </div>
-      <form onSubmit={addEntry}>
-        <h2>add a new</h2>
-        <div>name: <input value={newName} onChange={handleNameChange} /></div>
-        <div>number: <input value={newNumber} onChange={handleNumberChange} /></div>
-        <div><button type="submit">add</button></div>
-      </form>
-      <h2>Numbers</h2>
-        {personsToShow.map(person => (
-            <p key={person.id}>{person.name} {person.number}</p>
-        ))
-        }
-        
-    </div>
+      
+      <Filter newFilter={newFilter} handleFilterName={handleFilterName} />
+
+      <h3>add a new</h3>
+
+      <PersonForm
+          newName={newName} handleNameChange={handleNameChange}
+          newNumber={newNumber} handleNumberChange={handleNumberChange}
+      />
+
+      <h3>Numbers</h3>
+      
+      <Persons
+        personsToShow={personsToShow}
+      />
+    </>
   )
 }
 
