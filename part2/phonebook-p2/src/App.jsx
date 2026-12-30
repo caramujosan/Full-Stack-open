@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import Filter from './components/Filter'
 import PersonForm from './components/PersonForm'
 import Persons from './components/Persons'
-import axios from 'axios'
+import personService from './services/persons'
 
 const App = () => {
   const [persons, setPersons] = useState([])
@@ -11,34 +11,44 @@ const App = () => {
   const [newFilter, setNewFilter] = useState('')
 
 
-  
   useEffect(() => {
-    axios.get('http://localhost:3001/persons')
-        .then(response => {
-          setPersons(response.data)
-        })
+    personService
+        .getAll()
+        .then(initialPersons => setPersons(initialPersons))
   }, [])
   
+
   const addEntry = (event) => {
     event.preventDefault()
-    const leanedName = newName.trim()                
-    const alreadyAdded = persons.some(person => {
-      return person.name.toLowerCase() === leanedName.toLowerCase()
+    
+    const trimmedName = newName.trim()
+    const alreadyAddedName = persons.some(person => {
+      return person.name.toLowerCase() === trimmedName.toLowerCase()
     })
-    if (alreadyAdded) {
-      alert(`${leanedName} is already added to the phonebook`)
+  
+    if (alreadyAddedName) {
+      alert(`${trimmedName} is already added to the phonebook`)
       return
     }
+    console.log(event.target.value)
+
     const nameObject = {
       id: String(persons.length + 1),
-      name: leanedName,
+      name: trimmedName,
       number: String(newNumber)
     }
-    setPersons(persons.concat(nameObject))
+
+    personService
+      .addPersonToServer(nameObject)
+      .then(newPerson => {
+        setPersons(persons.concat(newPerson))
+      })
+      .catch(error => alert(error))
     setNewName('')
     setNewNumber('')
   }
   
+
   const handleNameChange = (event) => {
     setNewName(event.target.value)
   }
@@ -47,6 +57,7 @@ const App = () => {
     setNewNumber(event.target.value)
   }
 
+  // Filter feature
   const leanedFilter = newFilter.trim().toLowerCase()
   const personsToShow = ""
   ? persons
